@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🎨 MEMORY WARNA · simak & ulangi</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(45deg, #1f1e33 0%, #2b2a44 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 16px;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            background: rgba(25, 20, 45, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 2px solid #9f93cc;
+            border-radius: 52px;
+            padding: 28px 20px;
+            max-width: 560px;
+            width: 100%;
+            box-shadow: 0 35px 50px #00000080, inset 0 0 15px #c7b9ff;
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-align: center;
+            color: #f6e9ff;
+            text-shadow: 0 5px 0 #4f3b7c, 0 8px 20px black;
+            margin-bottom: 0px;
+        }
+
+        .subhead {
+            text-align: center;
+            color: #cfc1f0;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        /* Panel level + skor */
+        .info-panel {
+            background: #19152b;
+            border-radius: 80px;
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            border: 2px solid #958aca;
+            box-shadow: inset 0 2px 10px #070514, 0 7px 0 #3c3366;
+            margin-bottom: 32px;
+            color: #f2eefb;
+            font-weight: 600;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .level-badge, .score-badge {
+            background: #342d55;
+            padding: 10px 32px;
+            border-radius: 60px;
+            font-size: 1.6rem;
+            box-shadow: inset 0 -3px 0 #6f62a6;
+        }
+
+        /* Grid 4 warna */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin: 25px 0 30px;
+        }
+
+        .color-btn {
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            border: none;
+            border-radius: 40px;
+            box-shadow: 0 12px 0 #403a5e, 0 10px 30px black;
+            transition: 0.08s linear;
+            cursor: pointer;
+            touch-action: manipulation;
+            border: 3px solid #fbf3d7;
+        }
+
+        .color-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 4px 0 #2e2848;
+        }
+
+        .color-btn:disabled {
+            opacity: 0.6;
+            transform: translateY(5px);
+            box-shadow: 0 6px 0 #3e3655;
+            pointer-events: none;
+        }
+
+        /* warna khusus */
+        .color-red { background: #f44336; }
+        .color-blue { background: #2196f3; }
+        .color-green { background: #4caf50; }
+        .color-yellow { background: #ffeb3b; }
+
+        .color-btn.lit {
+            filter: brightness(1.7);
+            transform: scale(1.02) translateY(-3px);
+            box-shadow: 0 0 30px #fff9cf, 0 10px 0 #857bab;
+        }
+
+        /* status dan tombol */
+        .status-area {
+            font-size: 1.9rem;
+            text-align: center;
+            padding: 20px 10px;
+            color: #f3ddfb;
+            min-height: 80px;
+            font-weight: 600;
+            background: #231f42b3;
+            border-radius: 60px;
+            border: 1px solid #b1a7e6;
+            margin: 25px 0 25px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .start-btn, .reset-btn {
+            border: none;
+            border-radius: 60px;
+            padding: 20px 40px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: #e5d5b9;
+            color: #281f47;
+            box-shadow: 0 8px 0 #786e5f;
+            transition: 0.06s;
+            cursor: pointer;
+            flex: 1 1 200px;
+            border: 2px solid #fff1d0;
+        }
+
+        .start-btn:active, .reset-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #665e50;
+        }
+
+        .start-btn:disabled, .reset-btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .music-toggle-area {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0 10px;
+        }
+
+        .music-btn {
+            background: #302958;
+            border: 2px solid #bfb0f0;
+            color: #f1e9ff;
+            padding: 16px 40px;
+            border-radius: 60px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 7px 0 #1e173b;
+            transition: 0.06s;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .music-btn.off {
+            background: #423737;
+            border-color: #e0a7a7;
+            color: #ffd9d9;
+            box-shadow: 0 7px 0 #482e2e;
+        }
+
+        .music-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 1px 0 #1e173b;
+        }
+
+        footer {
+            color: #aaa5cf;
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 450px) {
+            h1 { font-size: 2rem; }
+            .level-badge, .score-badge { font-size: 1.3rem; padding: 8px 18px; }
+            .status-area { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🌈 MEMORY WARNA</h1>
+        <div class="subhead">ikuti urutan · tambah 1 tiap level</div>
+
+        <div class="info-panel">
+            <div class="level-badge" id="levelDisplay">Level 1</div>
+            <div class="score-badge" id="scoreDisplay">🏆 0</div>
+        </div>
+
+        <!-- 4 tombol warna -->
+        <div class="color-grid">
+            <button class="color-btn color-red" id="redBtn" data-color="red"></button>
+            <button class="color-btn color-blue" id="blueBtn" data-color="blue"></button>
+            <button class="color-btn color-green" id="greenBtn" data-color="green"></button>
+            <button class="color-btn color-yellow" id="yellowBtn" data-color="yellow"></button>
+        </div>
+
+        <!-- area pesan / game over -->
+        <div class="status-area" id="statusMessage">▶ Tekan MULAI</div>
+
+        <!-- tombol start & reset -->
+        <div class="action-buttons">
+            <button class="start-btn" id="startRoundBtn">✨ MULAI</button>
+            <button class="reset-btn" id="resetGameBtn">🔄 RESET</button>
+        </div>
+
+        <!-- musik toggle -->
+        <div class="music-toggle-area">
+            <button class="music-btn" id="musicToggleBtn">🔊 Musik ON</button>
+        </div>
+        <footer>♪ musik loop ringan · efek warna & salah</footer>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- KONSTANTA WARNA (urutan 0-3) ----------
+            const COLOR_LIST = ['red', 'blue', 'green', 'yellow'];
+            const COLOR_MAP = {
+                red: '#f44336',
+                blue: '#2196f3',
+                green: '#4caf50',
+                yellow: '#ffeb3b'
+            };
+
+            // DOM elements
+            const redBtn = document.getElementById('redBtn');
+            const blueBtn = document.getElementById('blueBtn');
+            const greenBtn = document.getElementById('greenBtn');
+            const yellowBtn = document.getElementById('yellowBtn');
+            const colorButtons = [redBtn, blueBtn, greenBtn, yellowBtn];
+            const levelSpan = document.getElementById('levelDisplay');
+            const scoreSpan = document.getElementById('scoreDisplay');
+            const statusEl = document.getElementById('statusMessage');
+            const startBtn = document.getElementById('startRoundBtn');
+            const resetBtn = document.getElementById('resetGameBtn');
+
+            // ---------- GAME STATE ----------
+            let sequence = [];                // urutan warna (array string)
+            let playerIndex = 0;               // index yang harus ditekan
+            let level = 1;
+            let score = 0;
+            let gameActive = false;            // apakah sedang menerima input player
+            let isPlayingSequence = false;      // sedang memainkan urutan (animasi)
+            let canInteract = false;            // true saat giliran player
+
+            // ---------- AUDIO (Web Audio API) ----------
+            let audioCtx = null;
+            let musicGain = null;       // volume musik (lembut)
+            let sfxGain = null;         // volume efek (sedang)
+            let isMusicOn = false;       // status musik latar
+            let musicLoopTimer = null;
+            let bgmPlaying = false;
+
+            const musicToggleBtn = document.getElementById('musicToggleBtn');
+
+            // inisialisasi audio context (dilakukan saat interaksi pertama)
+            function initAudio() {
+                if (audioCtx) return;
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    musicGain = audioCtx.createGain();
+                    sfxGain = audioCtx.createGain();
+                    musicGain.connect(audioCtx.destination);
+                    sfxGain.connect(audioCtx.destination);
+                    musicGain.gain.setValueAtTime(0.12, audioCtx.currentTime); // musik 12%
+                    sfxGain.gain.setValueAtTime(0.28, audioCtx.currentTime);   // efek 28%
+                } catch (e) {
+                    console.warn("Web Audio tidak didukung", e);
+                }
+            }
+
+            // musik background (arpeggio lambat, gelombang sinus)
+            function startMusicLoop() {
+                if (!audioCtx || !musicGain || !isMusicOn) return;
+
+                stopMusicLoop(); // bersihkan timer sebelumnya
+
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().then(() => playPad);
+                } else if (audioCtx.state === 'running') {
+                    playPad();
+                }
+            }
+
+            let padNotes = [196.00, 246.94, 293.66, 369.99]; // G3, B3, D4, F#4 (lembut)
+            let padIndex = 0;
+
+            function playPad() {
+                if (!audioCtx || !musicGain || !isMusicOn) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.value = padNotes[padIndex % padNotes.length];
+
+                osc.connect(noteGain);
+                noteGain.connect(musicGain);
+
+                noteGain.gain.setValueAtTime(0.0, now);
+                noteGain.gain.linearRampToValueAtTime(0.05, now + 0.25);
+                noteGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+                osc.start(now);
+                osc.stop(now + 1.3);
+
+                padIndex++;
+
+                const nextTime = now + 0.9;  // overlap
+                const delay = nextTime * 1000 - now * 1000;
+                musicLoopTimer = setTimeout(() => playPad(), delay);
+            }
+
+            function stopMusicLoop() {
+                if (musicLoopTimer) {
+                    clearTimeout(musicLoopTimer);
+                    musicLoopTimer = null;
+                }
+            }
+
+            // efek suara warna (frekuensi berdasarkan warna)
+            function playColorSound(color) {
+                if (!audioCtx) initAudio();
+                if (!audioCtx || !sfxGain) return;
+
+                const freqMap = { red: 320, blue: 400, green: 480, yellow: 560 };
+                const freq = freqMap[color] || 400;
+
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                if (audioCtx.state !== 'running') return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(sfxGain);
+
+                osc.frequency.value = freq;
+                osc.type = 'triangle';
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+
+            // efek suara salah (nada rendah turun)
+            function playWrongSound() {
+                if (!audioCtx) initAudio();
+                if (!audioCtx || !sfxGain) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                if (audioCtx.state !== 'running') return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(sfxGain);
+
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(150, now + 0.3);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                osc.type = 'sawtooth';
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+
+            // toggle musik
+            function toggleMusic() {
+                if (!audioCtx) initAudio();
+                if (!audioCtx) return;
+
+                if (isMusicOn) {
+                    isMusicOn = false;
+                    stopMusicLoop();
+                    if (musicGain) musicGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                    updateMusicButton();
+                } else {
+                    isMusicOn = true;
+                    if (musicGain) musicGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().then(() => startMusicLoop());
+                    } else {
+                        startMusicLoop();
+                    }
+                    updateMusicButton();
+                }
+            }
+
+            function updateMusicButton() {
+                if (isMusicOn) {
+                    musicToggleBtn.innerHTML = '🔊 Musik ON';
+                    musicToggleBtn.classList.remove('off');
+                } else {
+                    musicToggleBtn.innerHTML = '🔇 Musik OFF';
+                    musicToggleBtn.classList.add('off');
+                }
+            }
+
+            musicToggleBtn.addEventListener('click', toggleMusic);
+
+            // ---------- FUNGSI GAME ----------
+            function resetGame() {
+                // hentikan semua proses
+                gameActive = false;
+                canInteract = false;
+                isPlayingSequence = false;
+                sequence = [];
+                level = 1;
+                score = 0;
+                playerIndex = 0;
+
+                updateUI();
+                enableColorButtons(false);
+                statusEl.innerText = '🔄 Game direset. Tekan MULAI';
+                startBtn.disabled = false;
+            }
+
+            // tambah level baru (satu warna random)
+            function addRandomColorToSequence() {
+                const randomColor = COLOR_LIST[Math.floor(Math.random() * 4)];
+                sequence.push(randomColor);
+            }
+
+            // memainkan urutan ke pemain (disable tombol, nyala satu per satu)
+            function playSequence() {
+                if (!sequence.length) return;
+
+                isPlayingSequence = true;
+                canInteract = false;
+                gameActive = true;  // game dalam sesi
+                enableColorButtons(false);
+                statusEl.innerText = '👀 Perhatikan urutan...';
+
+                let delay = 0;
+                sequence.forEach((color, idx) => {
+                    setTimeout(() => {
+                        // nyalakan tombol
+                        const btn = getButtonByColor(color);
+                        if (btn) {
+                            playColorSound(color);   // efek suara sesuai warna
+                            btn.classList.add('lit');
+                        }
+                        setTimeout(() => {
+                            if (btn) btn.classList.remove('lit');
+                        }, 400); // padam setelah 400ms
+                    }, delay);
+
+                    delay += 800; // jeda antar warna 800ms
+                });
+
+                // setelah urutan selesai, giliran player
+                setTimeout(() => {
+                    if (!gameActive) return; // game sudah direset
+                    isPlayingSequence = false;
+                    canInteract = true;
+                    playerIndex = 0;
+                    enableColorButtons(true);
+                    statusEl.innerText = '🎯 Giliranmu! ulangi urutan.';
+                }, delay + 200);
+            }
+
+            function getButtonByColor(color) {
+                switch(color) {
+                    case 'red': return redBtn;
+                    case 'blue': return blueBtn;
+                    case 'green': return greenBtn;
+                    case 'yellow': return yellowBtn;
+                    default: return null;
+                }
+            }
+
+            // ketika pemain mengklik warna
+            function handlePlayerClick(color) {
+                if (!canInteract || !gameActive || isPlayingSequence) return;
+
+                // efek visual kilat
+                const btn = getButtonByColor(color);
+                if (btn) {
+                    btn.classList.add('lit');
+                    playColorSound(color); // efek suara (boleh sebagai feedback)
+                    setTimeout(() => btn.classList.remove('lit'), 200);
+                }
+
+                // cek apakah warna sesuai dengan sequence di posisi playerIndex
+                const expectedColor = sequence[playerIndex];
+                if (color === expectedColor) {
+                    // benar
+                    playerIndex++;
+                    // cek apakah sudah menyelesaikan urutan
+                    if (playerIndex === sequence.length) {
+                        // level complete
+                        score += 10;  // skor tambah
+                        level++;
+                        // tambah 1 warna baru
+                        addRandomColorToSequence();
+                        updateUI();
+
+                        statusEl.innerText = '✅ Benar! lanjut level ' + level;
+                        // nonaktifkan tombol, lalu putar urutan baru
+                        canInteract = false;
+                        enableColorButtons(false);
+                        setTimeout(() => {
+                            if (gameActive) playSequence();
+                        }, 600);
+                    } else {
+                        // masih lanjut menunggu input berikutnya
+                        // update UI saja
+                    }
+                } else {
+                    // salah --> game over
+                    playWrongSound();
+                    statusEl.innerText = '💔 SALAH! GAME OVER';
+                    gameActive = false;
+                    canInteract = false;
+                    enableColorButtons(false);
+                    startBtn.disabled = false; // bisa mulai lagi dari awal
+                }
+                updateUI();
+            }
+
+            // mulai game baru / ronde baru
+            function startNewGame() {
+                // reset total, buat urutan awal (2 warna random)
+                sequence = [];
+                // minimal 2 warna untuk level 1? biar seru 2 warna awal
+                for (let i = 0; i < 2; i++) {
+                    addRandomColorToSequence();
+                }
+                level = 1;
+                score = 0;
+                gameActive = true;
+                playerIndex = 0;
+                updateUI();
+
+                // langsung mainkan urutan
+                playSequence();
+                startBtn.disabled = true;   // nonaktifkan start selama game
+            }
+
+            function updateUI() {
+                levelSpan.innerText = `Level ${level}`;
+                scoreSpan.innerText = `🏆 ${score}`;
+            }
+
+            function enableColorButtons(enable) {
+                colorButtons.forEach(btn => {
+                    btn.disabled = !enable;
+                });
+            }
+
+            // event listener keempat tombol
+            redBtn.addEventListener('click', () => handlePlayerClick('red'));
+            blueBtn.addEventListener('click', () => handlePlayerClick('blue'));
+            greenBtn.addEventListener('click', () => handlePlayerClick('green'));
+            yellowBtn.addEventListener('click', () => handlePlayerClick('yellow'));
+
+            // tombol MULAI
+            startBtn.addEventListener('click', () => {
+                startNewGame();
+            });
+
+            // tombol RESET
+            resetBtn.addEventListener('click', () => {
+                resetGame();
+                // sekalian reset audio context? tidak perlu
+                startBtn.disabled = false;
+            });
+
+            // inisialisasi nonaktif tombol warna
+            enableColorButtons(false);
+            resetGame(); // set tampilan awal
+
+            // update music button awal (default off)
+            updateMusicButton();
+        })();
+    </script>
+</body>
+</html>
